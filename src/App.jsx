@@ -5,7 +5,9 @@ import Header from './components/Header.jsx'
 import { PAGES } from './data/site.js'
 import Home from './pages/Home.jsx'
 import Logs from './pages/Logs.jsx'
+import Menu from './pages/Menu.jsx'
 import Notice from './pages/Notice.jsx'
+import Staff from './pages/Staff.jsx'
 
 const SITE_NAME = 'NEST｜巢．研究所'
 
@@ -33,6 +35,8 @@ export default function App() {
         >
           <Routes location={location}>
             <Route path="/" element={<Home />} />
+            <Route path="/staff" element={<Staff />} />
+            <Route path="/menu" element={<Menu />} />
             <Route path="/logs" element={<Logs />} />
             {PAGES.filter((p) => !p.ready).map((p) => (
               <Route key={p.path} path={p.path} element={<Notice title={p.name} text={p.notice} />} />

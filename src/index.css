@@ -176,6 +176,66 @@ h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 700; line-height: 1.4
 .logs li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 1.5rem 0; border-top: 1px solid #8b6b39; font-size: 1.1rem; }
 .logs .verdict { margin-top: 0.5rem; font-weight: 700; }
 
+.page-wide { max-width: 62rem; }
+.page > .sample { margin: 0.5rem 0 0; font-size: 1rem; }
+
+/* 分類切換 */
+.choices { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.5rem; }
+.choices button { padding: 0.45rem 1.1rem; border: 1px solid #8b6b39; cursor: pointer; transition: background-color 0.2s; }
+.choices button:hover { background: #ecdfc0; }
+.choices button[aria-pressed="true"] { color: #f3e8cc; background: var(--color-moss); border-color: #33441b; }
+
+/* 研究員名冊 */
+.staff { position: relative; display: grid; grid-template-columns: repeat(4, 1fr); gap: 1.5rem; margin-top: 2rem; }
+.staff-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  padding: 1rem 1rem 1.1rem;
+  text-align: left;
+  background: #ecdfc0;
+  border: 1px solid #8b6b39;
+  box-shadow: 0 2px 5px rgb(60 35 10 / 0.25);
+  cursor: pointer;
+  transition: translate 0.25s, box-shadow 0.25s;
+}
+.staff-card:hover { translate: 0 -6px; box-shadow: 0 12px 20px rgb(60 35 10 / 0.35); }
+.portrait { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
+svg.portrait { padding: 0.75rem; background: #e0d0a6; }
+.staff-card .record-id { margin-top: 0.75rem; }
+.staff-card strong { font-size: 1.5rem; line-height: 1.4; }
+.duty { position: absolute; top: 1.5rem; right: 0.5rem; padding: 0.1rem 0.6rem; color: #f3e8cc; background: var(--color-moss); font-size: 0.9rem; }
+
+.file {
+  width: min(48rem, calc(100% - 1.5rem));
+  max-height: calc(100svh - 2rem);
+  margin: auto;
+  overflow: auto;
+  color: var(--color-ink);
+  background: #ecdfc0;
+  border: 6px solid var(--color-brass);
+}
+.file[open] { animation: open-file 0.3s ease-out; }
+.file::backdrop { background: rgb(20 11 6 / 0.75); }
+@keyframes open-file { from { opacity: 0; translate: 0 24px; } }
+.file-body { display: grid; grid-template-columns: 2fr 3fr; gap: 2rem; padding: 2rem; }
+.file dl { margin: 0.75rem 0 1rem; }
+.file dl > div { display: flex; gap: 1rem; padding: 0.3rem 0; border-bottom: 1px solid #c9b483; }
+.file dt { flex: none; width: 4.5em; color: var(--color-moss); font-weight: 700; }
+.file-note { margin: 1rem 0 1.5rem; font-weight: 700; }
+
+/* 菜單 */
+.menu { margin-top: 1.5rem; }
+.menu li { display: grid; grid-template-columns: 1fr auto; gap: 0.25rem 1.5rem; align-items: baseline; padding: 1.25rem 0; border-top: 1px solid #8b6b39; }
+.menu h2 { font-size: 1.45rem; }
+.menu small { margin-left: 0.8rem; font-size: 1rem; font-weight: 400; }
+.price { font-family: var(--font-data); font-size: 1.25rem; }
+.effect { grid-column: 1 / -1; }
+.sold-out h2 { text-decoration: line-through; text-decoration-thickness: 1px; }
+
+@media (prefers-reduced-motion: reduce) { .file[open] { animation: none; } }
+
 .legal { padding: 1rem 1.5rem 1.75rem; color: #c9b48a; font-size: 0.85rem; text-align: center; }
 
 @media (max-width: 760px) {
@@ -206,4 +266,9 @@ h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 700; line-height: 1.4
   .plaque { padding: 2rem 1.5rem; }
   .hypotheses dl { grid-template-columns: 1fr; gap: 1.75rem; }
   .logs li { grid-template-columns: 1fr; gap: 0.25rem; }
+  .staff { grid-template-columns: 1fr 1fr; gap: 0.9rem; }
+  .staff-card { padding: 0.7rem; }
+  .file-body { grid-template-columns: 1fr; gap: 1rem; padding: 1.25rem; }
+  .file .portrait { width: 9rem; }
+  .menu small { display: block; margin-left: 0; }
 }

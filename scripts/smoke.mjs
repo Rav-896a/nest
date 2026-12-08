@@ -72,6 +72,28 @@ try {
   await desktop.getByRole('button', { name: '改由最舊開始' }).click()
   assert.match(await desktop.locator('.logs li').first().innerText(), /017/)
 
+  step = '研究員名冊'
+  await desktop.getByRole('link', { name: '研究員名冊' }).click()
+  const cards = desktop.locator('.staff-card')
+  await cards.first().waitFor()
+  const total = await cards.count()
+  await desktop.getByRole('button', { name: '值班中', exact: true }).click()
+  await desktop.waitForFunction((n) => {
+    const shown = [...document.querySelectorAll('.staff-card')]
+    return shown.length > 0 && shown.length < n && shown.every((card) => card.querySelector('.duty'))
+  }, total)
+  await cards.first().click()
+  await desktop.getByRole('dialog').getByText('給樣本的備註').waitFor()
+  await desktop.keyboard.press('Escape')
+  await desktop.getByRole('dialog').waitFor({ state: 'detached' })
+
+  step = '菜單'
+  await desktop.getByRole('link', { name: '研究介質' }).click()
+  await desktop.getByRole('heading', { name: /黑咖啡/ }).waitFor()
+  await desktop.getByRole('button', { name: /培養基/ }).click()
+  await desktop.getByRole('heading', { name: /厚片吐司/ }).waitFor()
+  await desktop.getByRole('heading', { name: /黑咖啡/ }).waitFor({ state: 'detached' })
+
   step = '直接打開內頁網址'
   const direct = await open(1366, 800, 'booking/')
   await direct.getByRole('heading', { level: 1, name: '棲息預約' }).waitFor()
