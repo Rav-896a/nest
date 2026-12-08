@@ -21,9 +21,9 @@ body {
   overflow-x: clip;
   text-wrap: pretty;
   background-color: var(--color-walnut);
-  background-image:
-    repeating-linear-gradient(91deg, rgb(0 0 0 / 0.16) 0 2px, transparent 2px 9px, rgb(255 210 150 / 0.025) 9px 12px, transparent 12px 23px),
-    linear-gradient(180deg, #3b2518, #24150d);
+  /* 深色牛皮紙，來源見 README 的「素材來源」 */
+  background-image: url("./assets/kraft.webp");
+  background-size: 800px;
 }
 
 #root { display: flex; flex-direction: column; min-height: 100svh; }
