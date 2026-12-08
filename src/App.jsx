@@ -1,23 +1,47 @@
-import NestSpecimen from './NestSpecimen.jsx'
+import { useEffect } from 'react'
+import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
+import { Route, Routes, useLocation } from 'react-router'
+import Header from './components/Header.jsx'
+import { PAGES } from './data/site.js'
+import Home from './pages/Home.jsx'
+import Logs from './pages/Logs.jsx'
+import Notice from './pages/Notice.jsx'
+
+const SITE_NAME = 'NEST｜巢．研究所'
 
 export default function App() {
+  const location = useLocation()
+  const path = location.pathname.replace(/\/+$/, '') || '/'
+
+  useEffect(() => {
+    const page = PAGES.find((p) => p.path === path)
+    document.title = path === '/' ? SITE_NAME : `${page ? page.name : '查無此頁'}｜${SITE_NAME}`
+  }, [path])
+
   return (
-    <main className="grid min-h-svh place-items-center">
-      <article className="sheet">
-        <h1 className="title">巢．研究所</h1>
-        <NestSpecimen />
-        <div className="label">
-          <p className="label-name">NEST</p>
-          <p>研究植物、巢穴與人類三者間之共生關係，探討「舒適」是否能作為一種植物生長媒介。</p>
-          <p className="label-status">本所籌備中，巢穴尚在編織。</p>
-        </div>
-        <blockquote className="note">
-          <p className="note-id">紀錄 042</p>
-          <p>研究員發現，某些研究對象會在沒有任何指示的情況下自行尋找巢穴。</p>
-          <p>「人類似乎天生具有築巢本能。」</p>
-        </blockquote>
-      </article>
+    <MotionConfig reducedMotion="user">
+      <Header />
+      {/* 換頁：舊文件收走，新文件放上桌面 */}
+      <AnimatePresence mode="wait" initial={false} onExitComplete={() => window.scrollTo(0, 0)}>
+        <motion.main
+          key={path}
+          className="flex-1"
+          initial={{ opacity: 0, y: 36, rotate: 0.6 }}
+          animate={{ opacity: 1, y: 0, rotate: 0 }}
+          exit={{ opacity: 0, y: -20 }}
+          transition={{ duration: 0.32, ease: 'easeOut' }}
+        >
+          <Routes location={location}>
+            <Route path="/" element={<Home />} />
+            <Route path="/logs" element={<Logs />} />
+            {PAGES.filter((p) => !p.ready).map((p) => (
+              <Route key={p.path} path={p.path} element={<Notice title={p.name} text={p.notice} />} />
+            ))}
+            <Route path="*" element={<Notice title="查無此頁" text="這個網址沒有對應的檔案，請從首頁重新尋找。" />} />
+          </Routes>
+        </motion.main>
+      </AnimatePresence>
       <footer className="legal">本網站為 Final Fantasy XIV 玩家 RP 店鋪的非官方網站。</footer>
-    </main>
+    </MotionConfig>
   )
 }

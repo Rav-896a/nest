@@ -18,24 +18,57 @@ body {
   color: var(--color-ink);
   font-family: var(--font-serif);
   line-height: 1.85;
+  overflow-x: clip;
+  text-wrap: pretty;
   background-color: var(--color-walnut);
   background-image:
     repeating-linear-gradient(91deg, rgb(0 0 0 / 0.16) 0 2px, transparent 2px 9px, rgb(255 210 150 / 0.025) 9px 12px, transparent 12px 23px),
     linear-gradient(180deg, #3b2518, #24150d);
 }
 
-p, h1, blockquote { margin: 0; }
+#root { display: flex; flex-direction: column; min-height: 100svh; }
+
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 700; line-height: 1.4; }
+:focus-visible { outline: 3px solid #86a052; outline-offset: 3px; }
+
+.button {
+  display: inline-block;
+  padding: 0.6rem 1.4rem;
+  color: #f3e8cc;
+  background: var(--color-moss);
+  border: 1px solid #33441b;
+  cursor: pointer;
+  transition: background-color 0.2s, translate 0.2s;
+}
+.button:hover { background: #3c5020; translate: 0 -2px; }
+.button:active { translate: 0 1px; }
+
+.record-id { font-family: var(--font-data); color: var(--color-moss); font-size: 1.1rem; font-weight: 400; }
+
+/* 導覽列 */
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.6rem max(1.5rem, calc((100% - 62rem) / 2));
+  color: #ead9b3;
+  background: #20130b;
+  border-bottom: 2px solid var(--color-brass);
+}
+.brand { font-family: var(--font-display); font-size: 1.6rem; font-weight: 700; letter-spacing: 0.16em; }
+.nav { display: flex; gap: 1.75rem; }
+.nav a { padding: 0.35rem 0; border-bottom: 2px solid transparent; transition: border-color 0.2s, color 0.2s; }
+.nav a:hover { color: #fff3d4; border-color: #7a5c2c; }
+.nav a.active { border-color: var(--color-brass); }
+.menu-button { display: none; padding: 0.35rem 1rem; border: 1px solid var(--color-brass); cursor: pointer; }
 
 /* 標本台紙，黃銅框 */
 .sheet {
-  position: relative;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
-  grid-template-areas: "note specimen title" "note label label";
-  column-gap: 2.5rem;
   width: min(62rem, calc(100% - 3rem));
-  box-sizing: border-box;
-  margin: 2.5rem 0 1rem;
+  margin: 2.5rem auto;
   padding: 3rem;
   background: radial-gradient(ellipse at 45% 40%, #e2d2ad, var(--color-paper) 60%, #c5af82);
   border: 6px solid var(--color-brass);
@@ -43,6 +76,12 @@ p, h1, blockquote { margin: 0; }
   box-shadow: inset 0 0 0 1px #6e5124, 0 24px 50px rgb(0 0 0 / 0.5);
 }
 
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  grid-template-areas: "note nest title" "note label label";
+  column-gap: 2.5rem;
+}
 .title {
   grid-area: title;
   writing-mode: vertical-rl;
@@ -51,46 +90,118 @@ p, h1, blockquote { margin: 0; }
   line-height: 1.1;
   letter-spacing: 0.1em;
 }
-
-.specimen {
-  grid-area: specimen;
-  width: 100%;
-  max-height: 62svh;
-}
-
+.nest { width: 100%; }
+.hero .nest { grid-area: nest; max-height: 58svh; }
 .label {
   grid-area: label;
   justify-self: end;
-  max-width: 27rem;
+  max-width: 29rem;
   padding: 1rem 1.4rem 1.1rem;
   background: #ecdfc0;
   border: 1px solid #8b6b39;
   box-shadow: 0 2px 5px rgb(60 35 10 / 0.25);
 }
-.label-name {
-  font-family: var(--font-display);
-  font-size: 1.9rem;
-  font-weight: 700;
-  line-height: 1.3;
-  letter-spacing: 0.16em;
-}
-.label-status { margin-top: 0.5rem; color: var(--color-moss); font-weight: 600; }
-
+.label-name { font-family: var(--font-display); font-size: 1.9rem; font-weight: 700; line-height: 1.3; letter-spacing: 0.16em; }
 .note { grid-area: note; align-self: end; max-width: 17rem; }
 .note p + p { margin-top: 0.5rem; }
-.note-id { font-family: var(--font-data); color: var(--color-moss); font-size: 1.1rem; }
 
-.legal { padding: 0 1.5rem 1.5rem; color: #c9b48a; font-size: 0.85rem; text-align: center; }
+/* 前言：直接寫在桌面上的獨白 */
+.preface { max-width: 41rem; margin: 0 auto; padding: 5rem 1.5rem 6rem; color: #e6d6b2; font-size: 1.1rem; line-height: 2.1; }
+.preface p { margin-top: 1.5rem; }
+
+/* 巢穴類型 */
+.band { padding: 4rem 1.5rem; background: #cdb98c; border-block: 6px solid var(--color-brass); }
+.nest-types { display: grid; grid-template-columns: 1fr 1fr; align-items: center; gap: 3rem; max-width: 62rem; margin: 0 auto; }
+.nest-stage { max-width: 27rem; }
+.nest-choices { margin-top: 1.25rem; border-top: 1px solid #8b6b39; }
+.nest-choices button {
+  display: block;
+  width: 100%;
+  padding: 1rem 1.25rem;
+  text-align: left;
+  border-bottom: 1px solid #8b6b39;
+  cursor: pointer;
+  transition: background-color 0.25s, padding-left 0.25s;
+}
+.nest-choices button:hover { background: #d9c79f; }
+.nest-choices button[aria-pressed="true"] { padding-left: 2rem; background: #ecdfc0; }
+.nest-choices strong { display: block; font-size: 1.25rem; }
+
+/* 注意事項：貼在牆上的告示 */
+.section { padding: 6rem 1.5rem; }
+.notice { max-width: 46rem; margin: 0 auto; padding: 3rem; background: #ecdfc0; box-shadow: 0 18px 40px rgb(0 0 0 / 0.45); }
+.notice h2 { text-align: center; }
+.rules { margin-top: 1.75rem; }
+.rules li { display: flex; gap: 1.25rem; padding: 0.85rem 0; border-bottom: 1px solid #c9b483; font-size: 1.08rem; }
+.rule-number { color: var(--color-moss); font-weight: 700; }
+.sign { display: flex; align-items: center; justify-content: center; gap: 1.5rem; min-height: 6.5rem; margin-top: 1.5rem; }
+.stamp {
+  flex: none;
+  padding: 0.5rem 0.7rem;
+  color: #8e2f20;
+  border: 3px solid #8e2f20;
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+/* 研究假說 */
+.hypotheses { padding: 5rem 1.5rem; color: #e9e2c4; background: #2f3d1c; }
+.hypotheses > div { max-width: 62rem; margin: 0 auto; }
+.hypotheses dl { display: grid; grid-template-columns: 1fr 1fr; gap: 2.5rem 4rem; margin-top: 2.25rem; }
+.hypotheses dl > div { display: flex; gap: 1.5rem; }
+.hypotheses dt { flex: none; font-family: var(--font-data); font-size: 2rem; line-height: 1.2; color: #d3b06c; }
+
+/* 營業資訊：黃銅門牌 */
+.plaque {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2.5rem 3rem;
+  background: linear-gradient(160deg, #d2ab63, #b88d45 55%, #a57b36);
+  border: 1px solid #6e5124;
+  box-shadow: inset 0 0 0 5px #b88d45, inset 0 0 0 6px #6e5124, 0 18px 40px rgb(0 0 0 / 0.45);
+}
+.plaque dl { margin-top: 1rem; }
+.plaque dl > div { display: flex; gap: 1.5rem; padding: 0.4rem 0; }
+.plaque dt { flex: none; width: 5em; font-weight: 700; }
+
+/* 內頁 */
+.page { max-width: 50rem; }
+.page h1 { font-size: clamp(2rem, 5vw, 3rem); font-weight: 700; line-height: 1.3; }
+.page > p { margin: 1rem 0 2rem; font-size: 1.1rem; }
+.page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+.logs { margin-top: 2rem; }
+.logs li { display: grid; grid-template-columns: 7rem 1fr; gap: 1rem; padding: 1.5rem 0; border-top: 1px solid #8b6b39; font-size: 1.1rem; }
+.logs .verdict { margin-top: 0.5rem; font-weight: 700; }
+
+.legal { padding: 1rem 1.5rem 1.75rem; color: #c9b48a; font-size: 0.85rem; text-align: center; }
 
 @media (max-width: 760px) {
-  .sheet {
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: "specimen title" "label label" "note note";
-    gap: 1.25rem 0.5rem;
-    width: calc(100% - 1.5rem);
-    margin-top: 0.75rem;
-    padding: 1.5rem 1.25rem;
+  .menu-button { display: block; }
+  .nav {
+    position: absolute;
+    inset: 100% 0 auto;
+    display: none;
+    flex-direction: column;
+    gap: 0;
+    padding: 0.5rem 1.5rem 1.25rem;
+    background: #20130b;
+    border-bottom: 2px solid var(--color-brass);
   }
+  .nav-open { display: flex; }
+  .nav a { padding: 0.8rem 0; border-bottom: 1px solid #4a3020; }
+
+  .sheet { width: calc(100% - 1.5rem); margin-block: 1rem; padding: 1.5rem 1.25rem; }
+  .hero { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "nest title" "label label" "note note"; gap: 1.25rem 0.5rem; }
   .label { justify-self: stretch; max-width: none; }
   .note { max-width: none; }
+  .preface { padding-block: 3.5rem 4rem; }
+  .band { padding-block: 2.5rem; }
+  .nest-types { grid-template-columns: 1fr; gap: 1rem; }
+  .nest-stage { width: min(100%, 19rem); margin: 0 auto; }
+  .section { padding: 3.5rem 0.75rem; }
+  .notice { padding: 2rem 1.25rem; }
+  .plaque { padding: 2rem 1.5rem; }
+  .hypotheses dl { grid-template-columns: 1fr; gap: 1.75rem; }
+  .logs li { grid-template-columns: 1fr; gap: 0.25rem; }
 }
