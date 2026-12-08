@@ -1,0 +1,48 @@
+rules_version = '2';
+
+// 資料庫權限。修改後要貼到 Firebase 主控台的 Firestore Database > 規則，按「發布」才會生效。
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function me() {
+      return get(/databases/$(database)/documents/members/$(request.auth.uid)).data;
+    }
+    // 組員：登入了，而且在 members 名單裡，而且沒有被停用
+    function isMember() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/members/$(request.auth.uid))
+        && me().active == true;
+    }
+    function isAdmin() {
+      return isMember() && me().role == 'admin';
+    }
+
+    // 後台成員名單。管理員不能改自己的資料，避免不小心把自己鎖在門外
+    match /members/{uid} {
+      allow get: if request.auth != null && request.auth.uid == uid;
+      allow read: if isMember();
+      allow create, update: if isAdmin() && uid != request.auth.uid && validMember(request.resource.data);
+      allow delete: if isAdmin() && uid != request.auth.uid;
+
+      function validMember(data) {
+        return data.keys().hasOnly(['name', 'role', 'active'])
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 30
+          && data.role in ['admin', 'staff']
+          && data.active is bool;
+      }
+    }
+
+    // 菜單、研究員、觀察紀錄：訪客只看得到沒有封存的，組員可以新增和修改，管理員才能永久刪除
+    match /{kind}/{id} {
+      allow read: if isContent() && (resource.data.archived == false || isMember());
+      allow create, update: if isContent() && isMember() && request.resource.data.archived is bool;
+      allow delete: if isContent() && isAdmin();
+
+      function isContent() {
+        return kind in ['menu', 'researchers', 'logs'];
+      }
+    }
+
+    // 沒有寫在上面的資料，一律不能讀寫
+  }
+}

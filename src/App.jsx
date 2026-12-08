@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { lazy, Suspense, useEffect } from 'react'
 import { AnimatePresence, motion, MotionConfig } from 'framer-motion'
 import { Route, Routes, useLocation } from 'react-router'
 import Header from './components/Header.jsx'
@@ -9,6 +9,9 @@ import Menu from './pages/Menu.jsx'
 import Notice from './pages/Notice.jsx'
 import Staff from './pages/Staff.jsx'
 
+// 後台和 Firebase 只在打開 /admin 時才下載，一般訪客不會載入
+const Admin = lazy(() => import('./admin/Admin.jsx'))
+
 const SITE_NAME = 'NEST｜巢．研究所'
 
 export default function App() {
@@ -16,9 +19,15 @@ export default function App() {
   const path = location.pathname.replace(/\/+$/, '') || '/'
 
   useEffect(() => {
+    if (path === '/admin') {
+      document.title = 'NEST 內部'
+      return
+    }
     const page = PAGES.find((p) => p.path === path)
     document.title = path === '/' ? SITE_NAME : `${page ? page.name : '查無此頁'}｜${SITE_NAME}`
   }, [path])
+
+  if (path === '/admin') return <Suspense fallback={null}><Admin /></Suspense>
 
   return (
     <MotionConfig reducedMotion="user">

@@ -1,0 +1,14 @@
+.admin-form { display: grid; gap: 1rem; max-width: 26rem; }
+.admin-form label { display: grid; gap: 0.25rem; font-weight: 700; }
+.admin-form input { width: 100%; padding: 0.6rem 0.8rem; font-weight: 400; background: #f6edd6; border: 1px solid #8b6b39; }
+.admin-form h3 { font-size: 1.25rem; font-weight: 700; }
+.admin-message { min-height: 1.85em; color: #8e2f20; font-weight: 700; }
+.admin-form .button { justify-self: start; }
+.admin-actions { display: flex; align-items: center; gap: 1.5rem; }
+.text-button { padding: 0.4rem 0; text-decoration: underline; text-underline-offset: 0.25em; cursor: pointer; }
+.text-button:hover { color: var(--color-moss); }
+.admin-form button:disabled { opacity: 0.6; cursor: default; }
+.admin-code { padding: 0.8rem 1rem; overflow-wrap: anywhere; font-family: var(--font-data); background: #f6edd6; border: 1px solid #8b6b39; user-select: all; }
+.admin-section { margin-top: 2.5rem; padding-top: 2rem; border-top: 1px solid #8b6b39; }
+.admin-list { margin: 1rem 0 2rem; }
+.admin-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.25rem 1rem; padding: 0.5rem 0; border-bottom: 1px solid #b79c67; }

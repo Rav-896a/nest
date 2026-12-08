@@ -19,3 +19,9 @@ npm run dev
 
 - `src/assets/kraft.webp`（網站底層背景）：由 [ambientCG](https://ambientcg.com) 的 Paper006 與 Paper003 調色合成，CC0 授權。
 - `src/assets/paper.webp`（紙張表面）：由 `scripts/make-paper.py` 產生。
+
+## 後台與權限
+
+- 後台網址是 `/nest/admin`，前台沒有連結。
+- 誰能讀寫資料由 `firestore.rules` 決定。修改後要到 Firebase 主控台貼上並發布。
+- `npm run test:admin` 會用假的 Firebase 測試權限與登入（需要 Java 21）。

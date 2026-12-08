@@ -98,6 +98,12 @@ try {
   const direct = await open(1366, 800, 'booking/')
   await direct.getByRole('heading', { level: 1, name: '棲息預約' }).waitFor()
 
+  step = '後台入口'
+  assert.equal(await desktop.locator('a[href*="admin"]').count(), 0)
+  const admin = await open(1366, 800, 'admin/')
+  await admin.getByRole('heading', { name: '內部登入' }).waitFor()
+  assert.equal(await admin.getByRole('navigation').count(), 0)
+
   step = '手機版'
   const phone = await open(390, 844)
   await phone.getByRole('heading', { level: 1, name: '巢．研究所' }).waitFor()

@@ -1,0 +1,142 @@
+// 用假的 Firebase 測試資料庫權限與後台登入。由 npm run test:admin 執行，不會碰到正式資料。
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
+import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
+import { chromium } from 'playwright-core'
+import { preview } from 'vite'
+
+const PASSWORD = 'test-only-password'
+let step = ''
+let env, server, browser
+
+async function createAccount(email) {
+  const response = await fetch('http://127.0.0.1:9099/identitytoolkit.googleapis.com/v1/accounts:signUp?key=test', {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ email, password: PASSWORD, returnSecureToken: true }),
+  })
+  return (await response.json()).localId
+}
+
+async function testRules() {
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore()
+    await setDoc(doc(db, 'members/boss'), { name: '店長', role: 'admin', active: true })
+    await setDoc(doc(db, 'members/staff'), { name: '組員', role: 'staff', active: true })
+    await setDoc(doc(db, 'members/former'), { name: '前組員', role: 'staff', active: false })
+    await setDoc(doc(db, 'menu/coffee'), { name: '咖啡', archived: false })
+    await setDoc(doc(db, 'menu/old'), { name: '舊品項', archived: true })
+    await setDoc(doc(db, 'secret/x'), { value: 1 })
+  })
+  const as = (uid) => env.authenticatedContext(uid).firestore()
+  const visitor = env.unauthenticatedContext().firestore()
+  const boss = as('boss')
+  const staff = as('staff')
+  const newMember = { name: '新人', role: 'staff', active: true }
+
+  // 訪客、自行註冊的陌生帳號、已停用的組員，待遇都一樣
+  for (const [who, db] of [['訪客', visitor], ['陌生帳號', as('stranger')], ['已停用組員', as('former')]]) {
+    step = `權限：${who}`
+    await assertSucceeds(getDoc(doc(db, 'menu/coffee')))
+    await assertSucceeds(getDocs(query(collection(db, 'menu'), where('archived', '==', false))))
+    await assertFails(getDoc(doc(db, 'menu/old')))
+    await assertFails(getDocs(collection(db, 'menu')))
+    await assertFails(setDoc(doc(db, 'menu/hack'), { name: 'x', archived: false }))
+    await assertFails(updateDoc(doc(db, 'menu/coffee'), { name: 'x' }))
+    await assertFails(deleteDoc(doc(db, 'menu/coffee')))
+    await assertFails(getDocs(collection(db, 'members')))
+    await assertFails(getDoc(doc(db, 'members/boss')))
+    await assertFails(getDoc(doc(db, 'secret/x')))
+  }
+  step = '權限：自行開通'
+  await assertFails(setDoc(doc(as('stranger'), 'members/stranger'), newMember))
+  await assertFails(updateDoc(doc(as('former'), 'members/former'), { active: true }))
+
+  step = '權限：組員'
+  await assertSucceeds(getDocs(collection(staff, 'menu')))
+  await assertSucceeds(setDoc(doc(staff, 'menu/tea'), { name: '茶', archived: false }))
+  await assertSucceeds(updateDoc(doc(staff, 'menu/tea'), { archived: true }))
+  await assertFails(deleteDoc(doc(staff, 'menu/tea')))
+  await assertFails(updateDoc(doc(staff, 'members/staff'), { role: 'admin' }))
+  await assertFails(setDoc(doc(staff, 'members/new'), newMember))
+  await assertFails(deleteDoc(doc(staff, 'members/former')))
+  await assertFails(getDoc(doc(staff, 'secret/x')))
+
+  step = '權限：管理員'
+  await assertSucceeds(deleteDoc(doc(boss, 'menu/tea')))
+  await assertSucceeds(setDoc(doc(boss, 'members/new'), newMember))
+  await assertFails(setDoc(doc(boss, 'members/new2'), { ...newMember, role: 'god' }))
+  await assertFails(updateDoc(doc(boss, 'members/boss'), { active: false }))
+  await assertFails(deleteDoc(doc(boss, 'members/boss')))
+  await env.clearFirestore()
+}
+
+async function testAdminPage() {
+  const bossId = await createAccount('boss@example.com')
+  const staffId = await createAccount('staff@example.com')
+  await env.withSecurityRulesDisabled((context) =>
+    setDoc(doc(context.firestore(), 'members', bossId), { name: '店長', role: 'admin', active: true }))
+
+  server = await preview({ build: { outDir: 'dist-emulator' }, preview: { port: 4174, strictPort: true } })
+  browser = await chromium.launch({ channel: 'chrome' })
+  const problems = []
+  const signIn = async (email, password = PASSWORD) => {
+    const page = await (await browser.newContext()).newPage()
+    page.setDefaultTimeout(15000)
+    page.on('pageerror', (e) => problems.push(e.message))
+    await page.goto('http://localhost:4174/nest/admin')
+    await page.getByLabel('電子郵件').fill(email)
+    await page.getByLabel('密碼').fill(password)
+    await page.getByRole('button', { name: '登入', exact: true }).click()
+    return page
+  }
+
+  step = '後台：密碼錯誤'
+  const wrong = await signIn('boss@example.com', 'wrong-password')
+  await wrong.getByText('帳號或密碼不正確').waitFor()
+
+  step = '後台：未開通的帳號'
+  const staff = await signIn('staff@example.com')
+  await staff.getByRole('heading', { name: '帳號尚未開通' }).waitFor()
+  assert.equal(await staff.locator('.admin-code').innerText(), staffId)
+
+  step = '後台：管理員開通組員'
+  const boss = await signIn('boss@example.com')
+  await boss.getByRole('heading', { name: '店長，您好' }).waitFor()
+  await boss.getByLabel('名稱').fill('小榛')
+  await boss.getByLabel('開通碼').fill(staffId)
+  await boss.getByRole('button', { name: '開通帳號' }).click()
+  await boss.getByText('已開通小榛的帳號').waitFor()
+
+  step = '後台：組員畫面自動更新'
+  await staff.getByRole('heading', { name: '小榛，您好' }).waitFor()
+  assert.equal(await staff.getByText('組員帳號').count(), 0)
+
+  step = '後台：停用組員'
+  await boss.getByRole('button', { name: '停用小榛' }).click()
+  await staff.getByRole('heading', { name: '帳號尚未開通' }).waitFor()
+
+  step = '後台：登出'
+  await boss.getByRole('button', { name: '登出' }).click()
+  await boss.getByRole('heading', { name: '內部登入' }).waitFor()
+  assert.deepEqual(problems, [])
+}
+
+try {
+  env = await initializeTestEnvironment({
+    projectId: 'demo-nest',
+    firestore: { rules: readFileSync('firestore.rules', 'utf8'), host: '127.0.0.1', port: 8080 },
+  })
+  await testRules()
+  await testAdminPage()
+  console.log('全部通過')
+} catch (error) {
+  console.log(`::error title=後台測試失敗::${`${step}: ${error.stack}`.replaceAll('\n', ' ')}`)
+  process.exitCode = 1
+} finally {
+  await browser?.close()
+  await server?.close()
+  await env?.cleanup()
+}
+process.exit()
