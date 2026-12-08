@@ -1,0 +1,96 @@
+@import "tailwindcss";
+
+/* NEST 的色票與字體：之後所有頁面都從這裡取用 */
+@theme {
+  --color-walnut: #2c1b12;
+  --color-walnut-light: #4a3020;
+  --color-paper: #d9c79f;
+  --color-ink: #2f2116;
+  --color-moss: #4c632b;
+  --color-brass: #b88d45;
+  --font-serif: "Noto Serif TC", "Songti TC", "PMingLiU", serif;
+  --font-display: "Shippori Mincho", "Noto Serif TC", serif;
+  --font-data: "Share Tech Mono", "Noto Serif TC", monospace;
+}
+
+body {
+  margin: 0;
+  color: var(--color-ink);
+  font-family: var(--font-serif);
+  line-height: 1.85;
+  background-color: var(--color-walnut);
+  background-image:
+    repeating-linear-gradient(91deg, rgb(0 0 0 / 0.16) 0 2px, transparent 2px 9px, rgb(255 210 150 / 0.025) 9px 12px, transparent 12px 23px),
+    linear-gradient(180deg, #3b2518, #24150d);
+}
+
+p, h1, blockquote { margin: 0; }
+
+/* 標本台紙，黃銅框 */
+.sheet {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr) auto;
+  grid-template-areas: "note specimen title" "note label label";
+  column-gap: 2.5rem;
+  width: min(62rem, calc(100% - 3rem));
+  box-sizing: border-box;
+  margin: 2.5rem 0 1rem;
+  padding: 3rem;
+  background: radial-gradient(ellipse at 45% 40%, #e2d2ad, var(--color-paper) 60%, #c5af82);
+  border: 6px solid var(--color-brass);
+  outline: 1px solid #6e5124;
+  box-shadow: inset 0 0 0 1px #6e5124, 0 24px 50px rgb(0 0 0 / 0.5);
+}
+
+.title {
+  grid-area: title;
+  writing-mode: vertical-rl;
+  font-size: clamp(2.75rem, 6vw, 4.5rem);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: 0.1em;
+}
+
+.specimen {
+  grid-area: specimen;
+  width: 100%;
+  max-height: 62svh;
+}
+
+.label {
+  grid-area: label;
+  justify-self: end;
+  max-width: 27rem;
+  padding: 1rem 1.4rem 1.1rem;
+  background: #ecdfc0;
+  border: 1px solid #8b6b39;
+  box-shadow: 0 2px 5px rgb(60 35 10 / 0.25);
+}
+.label-name {
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: 0.16em;
+}
+.label-status { margin-top: 0.5rem; color: var(--color-moss); font-weight: 600; }
+
+.note { grid-area: note; align-self: end; max-width: 17rem; }
+.note p + p { margin-top: 0.5rem; }
+.note-id { font-family: var(--font-data); color: var(--color-moss); font-size: 1.1rem; }
+
+.legal { padding: 0 1.5rem 1.5rem; color: #c9b48a; font-size: 0.85rem; text-align: center; }
+
+@media (max-width: 760px) {
+  .sheet {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: "specimen title" "label label" "note note";
+    gap: 1.25rem 0.5rem;
+    width: calc(100% - 1.5rem);
+    margin-top: 0.75rem;
+    padding: 1.5rem 1.25rem;
+  }
+  .label { justify-self: stretch; max-width: none; }
+  .note { max-width: none; }
+}
