@@ -44,6 +44,13 @@ try {
   assert.equal(await desktop.evaluate(() => getComputedStyle(document.querySelector('.label')).display), 'block')
   assert.equal(await desktop.evaluate(() => getComputedStyle(document.querySelector('.header')).borderBottomColor), 'rgb(184, 141, 69)')
 
+  step = '紙質紋理'
+  await desktop.evaluate(async () => {
+    const image = new Image()
+    image.src = getComputedStyle(document.querySelector('.sheet')).backgroundImage.match(/url\("(.+?)"\)/)[1]
+    await image.decode()
+  })
+
   step = '捲動浮現與巢穴切換'
   const deep = desktop.getByRole('button', { name: /沉睡深巢/ })
   await deep.scrollIntoViewIfNeeded()
