@@ -43,6 +43,28 @@ service cloud.firestore {
       }
     }
 
+    // 排班：已公告或已取消的營業日大家都看得到，徵求中只有組員看得到
+    match /shifts/{id} {
+      allow read: if resource.data.published == true || isMember();
+      allow create, update: if isMember() && validShift(request.resource.data);
+      allow delete: if isAdmin();
+
+      function validShift(data) {
+        return data.date is string && data.date.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$')
+          && data.status in ['draft', 'confirmed', 'cancelled']
+          && data.published == (data.status != 'draft')
+          && data.onDuty is list;
+      }
+
+      // 組員回覆能不能來：只有組員看得到，每個人只能改自己的
+      match /signups/{uid} {
+        allow read: if isMember();
+        allow create, update: if isMember() && uid == request.auth.uid
+          && request.resource.data.answer in ['yes', 'maybe', 'no'];
+        allow delete: if isMember() && uid == request.auth.uid;
+      }
+    }
+
     // 首頁文字：一份文件 site/text。大家都能讀，組員可以修改，管理員才能刪除
     match /site/{id} {
       allow read: if id == 'text';

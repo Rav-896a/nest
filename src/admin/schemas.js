@@ -36,7 +36,7 @@ export const SCHEMAS = {
       { key: 'code', label: '編號', type: 'text', hint: '例如 R-05。' },
       { key: 'role', label: '職務', type: 'text' },
       { key: 'group', label: '組別', type: 'text', hint: '前台會依組別產生篩選按鈕。' },
-      { key: 'onDuty', label: '值班中', type: 'bool' },
+      { key: 'onDuty', label: '值班中', type: 'bool', hint: '當天有公告的營業日會自動標示值班研究員；這裡是額外手動標示。' },
       { key: 'specialty', label: '研究專長', type: 'text' },
       { key: 'note', label: '給樣本的備註', type: 'text' },
       { key: 'profile', label: '完整介紹', type: 'textarea' },

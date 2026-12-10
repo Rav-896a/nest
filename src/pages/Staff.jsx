@@ -4,6 +4,7 @@ import Choices from '../components/Choices.jsx'
 import Portrait from '../components/Portrait.jsx'
 import Status from '../components/Status.jsx'
 import useContent, { byOrder } from '../useContent.js'
+import { onDutyToday } from '../dates.js'
 
 const matches = (person, filter) =>
   filter === 'all' || (filter === 'duty' ? person.onDuty : person.group === filter)
@@ -44,9 +45,13 @@ function StaffFile({ person, onClose }) {
 
 export default function Staff() {
   const content = useContent('researchers')
+  const shifts = useContent('shifts')
   const [filter, setFilter] = useState('all')
   const [opened, setOpened] = useState(null)
-  const all = content.status === 'ready' ? [...content.items].sort(byOrder) : []
+  const duty = onDutyToday(shifts.items ?? [])
+  const all = content.status === 'ready'
+    ? [...content.items].sort(byOrder).map((p) => ({ ...p, onDuty: p.onDuty || duty.has(p.id) }))
+    : []
   const groups = [...new Set(all.map((p) => p.group).filter(Boolean))]
   const filters = [{ id: 'all', name: '全部' }, { id: 'duty', name: '值班中' }, ...groups.map((g) => ({ id: g, name: g }))]
   const people = all.filter((person) => matches(person, filter))

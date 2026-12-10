@@ -177,6 +177,11 @@ h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 700; line-height: 1.4
 .logs .verdict { margin-top: 0.5rem; font-weight: 700; }
 
 .page-wide { max-width: 62rem; }
+.upcoming { margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid #6e5124; }
+.upcoming h3 { font-size: 1.2rem; font-weight: 700; }
+.upcoming li { padding: 0.4rem 0; }
+.upcoming-duty, .upcoming-note { display: block; font-size: 0.95rem; }
+.upcoming .cancelled strong { text-decoration: line-through; }
 [hidden] { display: none !important; }
 .pre-line { white-space: pre-line; }
 .status { margin-top: 2rem; font-size: 1.1rem; }

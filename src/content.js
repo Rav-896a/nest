@@ -3,7 +3,9 @@ import { db } from './firebase.js'
 
 // 前台只讀沒有封存的資料（資料庫規則也只允許這樣讀）
 export async function loadPublic(kind) {
-  const snapshot = await getDocs(query(collection(db, kind), where('archived', '==', false)))
+  // 排班只看已公告或已取消的營業日
+  const visible = kind === 'shifts' ? where('published', '==', true) : where('archived', '==', false)
+  const snapshot = await getDocs(query(collection(db, kind), visible))
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
 

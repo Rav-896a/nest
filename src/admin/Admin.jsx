@@ -39,7 +39,7 @@ function Content() {
         <h1>{member.name}，您好</h1>
         <SignOut />
       </div>
-      <p>您的權限：{member.role === 'admin' ? '管理員' : '組員'}。修改會立刻出現在前台。排班與訂單功能製作中。</p>
+      <p>您的權限：{member.role === 'admin' ? '管理員' : '組員'}。修改會立刻出現在前台。訂單功能製作中。</p>
       <Dashboard member={member} myId={user.uid} />
     </>
   )

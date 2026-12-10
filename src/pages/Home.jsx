@@ -4,6 +4,36 @@ import Reveal from '../components/Reveal.jsx'
 import RulesNotice from '../components/RulesNotice.jsx'
 import { lines, paragraphs } from '../data/siteText.js'
 import useSiteText from '../useSiteText.js'
+import useContent from '../useContent.js'
+import { formatDate, formatTime, upcoming } from '../dates.js'
+
+function UpcomingShifts() {
+  const shifts = useContent('shifts')
+  const researchers = useContent('researchers')
+  const list = upcoming(shifts.items ?? []).slice(0, 5)
+  if (list.length === 0) return null
+  const names = new Map((researchers.items ?? []).map((r) => [r.id, r.name]))
+
+  return (
+    <div className="upcoming">
+      <h3>近期營業</h3>
+      <ul>
+        {list.map((s) => {
+          const duty = (s.onDuty ?? []).map((id) => names.get(id)).filter(Boolean)
+          return (
+            <li key={s.id} className={s.status === 'cancelled' ? 'cancelled' : undefined}>
+              <strong>{formatDate(s.date)}　{formatTime(s)}</strong>
+              {s.status === 'cancelled' && <span>（取消營業）</span>}
+              {s.title && <span>　{s.title}</span>}
+              {s.status === 'confirmed' && duty.length > 0 && <span className="upcoming-duty">值班：{duty.join('、')}</span>}
+              {s.publicNote && <span className="upcoming-note">{s.publicNote}</span>}
+            </li>
+          )
+        })}
+      </ul>
+    </div>
+  )
+}
 
 export default function Home() {
   const text = useSiteText()
@@ -67,6 +97,7 @@ export default function Home() {
                   </div>
                 ))}
               </dl>
+              <UpcomingShifts />
             </Reveal>
           </section>
         </>

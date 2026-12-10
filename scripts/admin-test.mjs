@@ -65,6 +65,23 @@ async function testRules() {
   await assertFails(deleteDoc(doc(staff, 'site/text')))
   await assertSucceeds(deleteDoc(doc(boss, 'site/text')))
 
+  step = '權限：排班'
+  const shift = { date: '2026-12-20', start: '21:00', end: '23:00', title: '', publicNote: '', onDuty: [] }
+  await assertSucceeds(setDoc(doc(staff, 'shifts/a'), { ...shift, status: 'draft', published: false }))
+  await assertFails(setDoc(doc(staff, 'shifts/bad'), { ...shift, status: 'draft', published: true }))
+  await assertFails(getDoc(doc(visitor, 'shifts/a')))
+  await assertFails(setDoc(doc(as('stranger'), 'shifts/x'), { ...shift, status: 'draft', published: false }))
+  await assertSucceeds(updateDoc(doc(staff, 'shifts/a'), { status: 'confirmed', published: true }))
+  await assertSucceeds(getDoc(doc(visitor, 'shifts/a')))
+  await assertSucceeds(getDocs(query(collection(visitor, 'shifts'), where('published', '==', true))))
+  await assertFails(getDocs(collection(visitor, 'shifts')))
+  await assertSucceeds(setDoc(doc(staff, 'shifts/a/signups/staff'), { answer: 'yes', name: '組員', note: '' }))
+  await assertFails(setDoc(doc(staff, 'shifts/a/signups/boss'), { answer: 'no', name: '店長', note: '' }))
+  await assertFails(setDoc(doc(staff, 'shifts/a/signups/staff'), { answer: 'sure', name: '組員', note: '' }))
+  await assertFails(getDocs(collection(visitor, 'shifts/a/signups')))
+  await assertFails(deleteDoc(doc(staff, 'shifts/a')))
+  await assertSucceeds(deleteDoc(doc(boss, 'shifts/a')))
+
   step = '權限：組員'
   await assertSucceeds(getDocs(collection(staff, 'menu')))
   await assertSucceeds(setDoc(doc(staff, 'menu/tea'), { name: '茶', archived: false }))
@@ -182,6 +199,30 @@ async function testAdminPage() {
   await home.getByText('Mana／Elemental').waitFor()
   assert.equal(await home.locator('.rules li').count(), 2)
   assert.ok((await stored('site/text')).preface.includes('星海彼端'))
+
+  step = '後台：排班'
+  const now = new Date()
+  const day = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`
+  await boss.getByRole('button', { name: '排班', exact: true }).click()
+  await boss.getByRole('button', { name: '新增營業日' }).click()
+  await boss.getByLabel('日期').fill(day)
+  await boss.getByLabel('活動名稱').fill('測試營業')
+  await boss.getByRole('button', { name: '新增營業日' }).click()
+  await boss.getByText('已新增營業日').waitFor()
+  await staff.getByRole('button', { name: '排班', exact: true }).click()
+  await staff.getByRole('button', { name: '可以', exact: true }).click()
+  await staff.getByText('已回覆「可以」').waitFor()
+  await boss.locator('.signups').getByText('小榛').waitFor()
+  await boss.getByRole('checkbox', { name: '蕨' }).check()
+  await boss.getByText('已更新值班研究員').waitFor()
+  await boss.getByRole('button', { name: '公告營業' }).click()
+  await boss.getByText('已公告').first().waitFor()
+  const visitor = await (await browser.newContext()).newPage()
+  await visitor.goto('http://localhost:4174/nest/')
+  await visitor.getByText('測試營業').waitFor()
+  await visitor.getByText('值班：蕨').waitFor()
+  await visitor.goto('http://localhost:4174/nest/staff')
+  await visitor.getByRole('button', { name: '查看蕨的檔案' }).getByText('值班中').waitFor()
 
   step = '後台：停用組員'
   await boss.getByRole('button', { name: '組員帳號' }).click()
