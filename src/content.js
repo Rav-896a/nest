@@ -6,3 +6,10 @@ export async function loadPublic(kind) {
   const snapshot = await getDocs(query(collection(db, kind), where('archived', '==', false)))
   return snapshot.docs.map((d) => ({ id: d.id, ...d.data() }))
 }
+
+// 首頁文字：一份文件 site/text
+export async function loadSiteText() {
+  const { doc, getDoc } = await import('firebase/firestore')
+  const snapshot = await getDoc(doc(db, 'site', 'text'))
+  return snapshot.data() ?? {}
+}

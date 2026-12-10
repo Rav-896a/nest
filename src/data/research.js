@@ -1,45 +1,18 @@
-export const RULES = [
-  '進入本所後，視同自願成為研究樣本。',
-  '請勿拔取、啃食或擅自帶走研究植物。',
-  '若植物主動靠近您，請保持冷靜。',
-  '若發現自己開始對某一巢產生歸屬感，屬正常研究現象。',
-  '巢內可以睡覺。但請勿霸佔超過一個研究週期。',
-  '若研究員提供咖啡，請飲用。這是研究的一環。',
-  '若您在巢中睡著，研究員有權記錄您的睡眠狀況。',
-  '本所不保證研究結束後您仍願意離開。',
-]
-
-export const HYPOTHESES = [
-  { id: 'N-01', text: '人類於巢中感到越舒適，植物生長狀況越良好。' },
-  { id: 'N-02', text: '適量咖啡香氣可能對部分植物具有正向刺激作用。' },
-  { id: 'N-03', text: '兩名以上研究對象共同棲息於同一巢穴時，植物生長速度可能提升。' },
-  { id: 'N-04', text: '睡眠中的人類會產生特殊的「巢氣」，其成分及對植物之影響尚待研究。' },
-]
-
+// 三種巢的插圖形狀。名稱與說明在後台「網站文字」修改（預設值在 siteText.js）
 export const NEST_TYPES = [
   {
-    id: 'single', name: '單人獨居巢',
-    text: '適合專心沉思或短暫休眠的個體，環境安寧。',
+    id: 'single', name: 'nestSingleName', text: 'nestSingleText',
     alt: '一座小巢，中央長著一株新芽',
     shape: { width: 0.74, depth: 0.95, plants: [{ x: 200, size: 0.85 }] },
   },
   {
-    id: 'shared', name: '多棲共生巢',
-    text: '設有大量軟墊與溫暖光線，鼓勵多名對象共同築巢。',
+    id: 'shared', name: 'nestSharedName', text: 'nestSharedText',
     alt: '一座寬闊的巢，長著三株高低不同的新芽',
     shape: { width: 1.12, depth: 0.78, plants: [{ x: 108, size: 0.62 }, { x: 206, size: 0.95 }, { x: 296, size: 0.7 }] },
   },
   {
-    id: 'deep', name: '沉睡深巢',
-    text: '配有高危險性抱枕，深度睡眠率高達 98%。',
+    id: 'deep', name: 'nestDeepName', text: 'nestDeepText',
     alt: '一座很深的巢，裡面塞滿抱枕，旁邊有一株新芽',
     shape: { width: 0.98, depth: 1.22, plants: [{ x: 292, size: 0.6 }], pillows: true },
   },
 ]
-
-// 首頁主視覺旁的那則紀錄（固定內容，不受後台影響）
-export const HERO_LOG = {
-  number: '042',
-  body: '研究員發現，某些研究對象會在沒有任何指示的情況下自行尋找巢穴。',
-  verdict: '「人類似乎天生具有築巢本能。」',
-}

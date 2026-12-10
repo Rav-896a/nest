@@ -2,7 +2,7 @@ import { useState } from 'react'
 import Nest from './Nest.jsx'
 import { NEST_TYPES } from '../data/research.js'
 
-export default function NestTypes() {
+export default function NestTypes({ text }) {
   const [current, setCurrent] = useState(NEST_TYPES[0])
 
   return (
@@ -11,7 +11,7 @@ export default function NestTypes() {
         <Nest key={current.id} label={current.alt} quick {...current.shape} />
       </div>
       <div>
-        <h2>挑一座巢</h2>
+        <h2>{text.nestTitle}</h2>
         <div className="nest-choices">
           {NEST_TYPES.map((type) => (
             <button
@@ -19,8 +19,8 @@ export default function NestTypes() {
               aria-pressed={type.id === current.id}
               onClick={() => setCurrent(type)}
             >
-              <strong>{type.name}</strong>
-              <span>{type.text}</span>
+              <strong>{text[type.name]}</strong>
+              <span>{text[type.text]}</span>
             </button>
           ))}
         </div>

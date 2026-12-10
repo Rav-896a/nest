@@ -1,10 +1,3 @@
-// 營業資訊：之後只要改這裡，首頁就會跟著更新
-export const SHOP_INFO = [
-  { label: '伺服器', value: '籌備中，確定後公布' },
-  { label: '地址', value: '森都　薰衣草苗圃（門牌確定後公布）' },
-  { label: '營業時間', value: '籌備中，確定後公布' },
-]
-
 // 導覽列與網址。ready: false 的頁面會顯示「尚未開放」
 export const PAGES = [
   { path: '/', name: '首頁', ready: true },

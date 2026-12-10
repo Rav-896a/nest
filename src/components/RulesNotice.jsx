@@ -1,17 +1,17 @@
 import { useState } from 'react'
 import { motion } from 'framer-motion'
-import { RULES } from '../data/research.js'
+import { lines } from '../data/siteText.js'
 
-const NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八']
+const NUMERALS = ['一', '二', '三', '四', '五', '六', '七', '八', '九', '十', '十一', '十二']
 
-export default function RulesNotice() {
+export default function RulesNotice({ text }) {
   const [signed, setSigned] = useState(false)
 
   return (
     <div className="notice">
-      <h2>研究對象注意事項</h2>
+      <h2>{text.rulesTitle}</h2>
       <ol className="rules">
-        {RULES.map((rule, i) => (
+        {lines(text.rules).slice(0, NUMERALS.length).map((rule, i) => (
           <li key={rule}>
             <span className="rule-number" aria-hidden="true">{NUMERALS[i]}</span>
             <span>{rule}</span>
@@ -29,10 +29,10 @@ export default function RulesNotice() {
             >
               樣本<br />受理
             </motion.span>
-            <p>感謝您的配合。植物已經知道您來了。</p>
+            <p>{text.signedMessage}</p>
           </>
         ) : (
-          <button type="button" className="button" onClick={() => setSigned(true)}>我已閱讀，自願成為樣本</button>
+          <button type="button" className="button" onClick={() => setSigned(true)}>{text.signButton}</button>
         )}
       </div>
     </div>

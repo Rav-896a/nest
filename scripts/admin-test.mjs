@@ -56,6 +56,15 @@ async function testRules() {
   await assertFails(setDoc(doc(as('stranger'), 'members/stranger'), newMember))
   await assertFails(updateDoc(doc(as('former'), 'members/former'), { active: true }))
 
+  step = '權限：網站文字'
+  await assertSucceeds(getDoc(doc(visitor, 'site/text')))
+  await assertFails(setDoc(doc(visitor, 'site/text'), { shopServer: 'x' }))
+  await assertFails(setDoc(doc(as('stranger'), 'site/text'), { shopServer: 'x' }))
+  await assertFails(setDoc(doc(staff, 'site/other'), { shopServer: 'x' }))
+  await assertSucceeds(setDoc(doc(staff, 'site/text'), { shopServer: 'x' }))
+  await assertFails(deleteDoc(doc(staff, 'site/text')))
+  await assertSucceeds(deleteDoc(doc(boss, 'site/text')))
+
   step = '權限：組員'
   await assertSucceeds(getDocs(collection(staff, 'menu')))
   await assertSucceeds(setDoc(doc(staff, 'menu/tea'), { name: '茶', archived: false }))
@@ -161,6 +170,18 @@ async function testAdminPage() {
   await boss.getByRole('button', { name: '儲存' }).click()
   await boss.getByText('已儲存').waitFor()
   assert.match((await stored('researchers/r-01')).photo, /^data:image\/(webp|jpeg);base64,/)
+
+  step = '後台：修改網站文字'
+  await boss.getByRole('button', { name: '網站文字' }).click()
+  await boss.getByLabel('伺服器').fill('Mana／Elemental')
+  await boss.getByLabel('條文').fill('第一條測試規則\n第二條測試規則')
+  await boss.getByRole('button', { name: '儲存網站文字' }).click()
+  await boss.getByText('已儲存，首頁重新整理後就會看到').waitFor()
+  const home = await (await browser.newContext()).newPage()
+  await home.goto('http://localhost:4174/nest/')
+  await home.getByText('Mana／Elemental').waitFor()
+  assert.equal(await home.locator('.rules li').count(), 2)
+  assert.ok((await stored('site/text')).preface.includes('星海彼端'))
 
   step = '後台：停用組員'
   await boss.getByRole('button', { name: '組員帳號' }).click()

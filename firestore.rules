@@ -43,6 +43,13 @@ service cloud.firestore {
       }
     }
 
+    // 首頁文字：一份文件 site/text。大家都能讀，組員可以修改，管理員才能刪除
+    match /site/{id} {
+      allow read: if id == 'text';
+      allow create, update: if id == 'text' && isMember() && request.resource.data.size() <= 100;
+      allow delete: if id == 'text' && isAdmin();
+    }
+
     // 沒有寫在上面的資料，一律不能讀寫
   }
 }

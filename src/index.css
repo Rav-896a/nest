@@ -177,6 +177,8 @@ h2 { font-size: clamp(1.6rem, 3.2vw, 2.2rem); font-weight: 700; line-height: 1.4
 .logs .verdict { margin-top: 0.5rem; font-weight: 700; }
 
 .page-wide { max-width: 62rem; }
+[hidden] { display: none !important; }
+.pre-line { white-space: pre-line; }
 .status { margin-top: 2rem; font-size: 1.1rem; }
 
 /* 分類切換 */
