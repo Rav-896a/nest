@@ -2,10 +2,8 @@ import Nest from '../components/Nest.jsx'
 import NestTypes from '../components/NestTypes.jsx'
 import Reveal from '../components/Reveal.jsx'
 import RulesNotice from '../components/RulesNotice.jsx'
-import { HYPOTHESES, LOGS } from '../data/research.js'
+import { HERO_LOG as latest, HYPOTHESES } from '../data/research.js'
 import { SHOP_INFO } from '../data/site.js'
-
-const latest = LOGS[LOGS.length - 1]
 
 export default function Home() {
   return (
@@ -18,7 +16,7 @@ export default function Home() {
           <p>研究植物、巢穴與人類三者間之共生關係，探討「舒適」是否能作為一種植物生長媒介。</p>
         </div>
         <blockquote className="note">
-          <p className="record-id">紀錄 {latest.id}</p>
+          <p className="record-id">紀錄 {latest.number}</p>
           <p>{latest.body}</p>
           <p>{latest.verdict}</p>
         </blockquote>

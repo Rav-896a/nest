@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { sendPasswordResetEmail, signInWithEmailAndPassword } from 'firebase/auth'
-import { auth } from '../firebase.js'
+import { auth } from './auth.js'
 
 const ERRORS = {
   'auth/too-many-requests': '嘗試次數過多，請稍後再登入。',

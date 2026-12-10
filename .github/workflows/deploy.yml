@@ -26,12 +26,10 @@ jobs:
         run: if [ -f package-lock.json ]; then npm ci; else npm install; fi
       - name: Build
         run: npm run build
-      - name: Test in Chrome
-        run: npm test
-      - name: Test permissions and admin
+      - name: Test site, permissions and admin
         run: |
           export JAVA_HOME="$JAVA_HOME_21_X64" PATH="$JAVA_HOME_21_X64/bin:$PATH"
-          npm run test:admin
+          npm test
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

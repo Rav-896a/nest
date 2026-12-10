@@ -1,7 +1,7 @@
 import { signOut } from 'firebase/auth'
-import { auth } from '../firebase.js'
+import { auth } from './auth.js'
 import Login from './Login.jsx'
-import Members from './Members.jsx'
+import Dashboard from './Dashboard.jsx'
 import useMember from './useMember.js'
 import './admin.css'
 
@@ -39,12 +39,12 @@ function Content() {
         <h1>{member.name}，您好</h1>
         <SignOut />
       </div>
-      <p>您的權限：{member.role === 'admin' ? '管理員' : '組員'}。菜單、排班與訂單功能製作中。</p>
-      {member.role === 'admin' && <Members myId={user.uid} />}
+      <p>您的權限：{member.role === 'admin' ? '管理員' : '組員'}。修改會立刻出現在前台。排班與訂單功能製作中。</p>
+      <Dashboard member={member} myId={user.uid} />
     </>
   )
 }
 
 export default function Admin() {
-  return <main className="sheet page"><Content /></main>
+  return <main className="sheet page page-wide"><Content /></main>
 }

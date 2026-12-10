@@ -7,6 +7,7 @@ import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 
 const PASSWORD = 'test-only-password'
+const PNG = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='
 let step = ''
 let env, server, browser
 
@@ -28,6 +29,7 @@ async function testRules() {
     await setDoc(doc(db, 'menu/coffee'), { name: '咖啡', archived: false })
     await setDoc(doc(db, 'menu/old'), { name: '舊品項', archived: true })
     await setDoc(doc(db, 'secret/x'), { value: 1 })
+    await setDoc(doc(db, 'categories/hidden'), { name: '封存分類', archived: true })
   })
   const as = (uid) => env.authenticatedContext(uid).firestore()
   const visitor = env.unauthenticatedContext().firestore()
@@ -48,6 +50,7 @@ async function testRules() {
     await assertFails(getDocs(collection(db, 'members')))
     await assertFails(getDoc(doc(db, 'members/boss')))
     await assertFails(getDoc(doc(db, 'secret/x')))
+    await assertFails(getDoc(doc(db, 'categories/hidden')))
   }
   step = '權限：自行開通'
   await assertFails(setDoc(doc(as('stranger'), 'members/stranger'), newMember))
@@ -104,6 +107,7 @@ async function testAdminPage() {
   step = '後台：管理員開通組員'
   const boss = await signIn('boss@example.com')
   await boss.getByRole('heading', { name: '店長，您好' }).waitFor()
+  await boss.getByRole('button', { name: '組員帳號' }).click()
   await boss.getByLabel('名稱').fill('小榛')
   await boss.getByLabel('開通碼').fill(staffId)
   await boss.getByRole('button', { name: '開通帳號' }).click()
@@ -112,6 +116,47 @@ async function testAdminPage() {
   step = '後台：組員畫面自動更新'
   await staff.getByRole('heading', { name: '小榛，您好' }).waitFor()
   assert.equal(await staff.getByText('組員帳號').count(), 0)
+
+  step = '後台：匯入與編輯菜單'
+  const stored = (path) => env.withSecurityRulesDisabled(async (c) => (await getDoc(doc(c.firestore(), path))).data())
+  await boss.getByRole('button', { name: '菜單', exact: true }).click()
+  await boss.getByRole('button', { name: '匯入範例資料' }).click()
+  await boss.getByRole('button', { name: '一號刺激劑（黑咖啡）' }).click()
+  await boss.getByLabel('價格（Gil）').fill('3200')
+  await boss.getByRole('button', { name: '儲存' }).click()
+  await boss.getByText('已儲存').waitFor()
+  assert.equal((await stored('menu/black-coffee')).price, 3200)
+  assert.equal((await stored('categories/stimulant')).name, '刺激劑')
+
+  step = '後台：組員封存，但不能永久刪除'
+  await staff.getByRole('button', { name: '一號刺激劑（黑咖啡）' }).click()
+  assert.equal(await staff.getByLabel('價格（Gil）').inputValue(), '3200')
+  assert.equal(await staff.getByRole('button', { name: '永久刪除' }).count(), 0)
+  await staff.getByRole('button', { name: '封存', exact: true }).click()
+  await staff.getByText('已封存，前台不再顯示').waitFor()
+  assert.equal((await stored('menu/black-coffee')).archived, true)
+  await boss.getByRole('button', { name: '取消封存' }).waitFor()
+
+  step = '後台：新增後永久刪除'
+  await boss.getByRole('button', { name: '新增品項' }).click()
+  await boss.getByLabel('分類').selectOption('medium')
+  await boss.getByLabel('研究所品名').fill('測試培養基')
+  await boss.getByRole('button', { name: '儲存' }).click()
+  await boss.getByText('已新增').waitFor()
+  boss.once('dialog', (dialog) => dialog.accept())
+  await boss.getByRole('button', { name: '永久刪除' }).click()
+  await boss.getByText('已永久刪除').waitFor()
+  assert.equal(await boss.getByRole('button', { name: /測試培養基/ }).count(), 0)
+
+  step = '後台：研究員截圖'
+  await boss.getByRole('button', { name: '研究員', exact: true }).click()
+  await boss.getByRole('button', { name: '匯入範例資料' }).click()
+  await boss.getByRole('button', { name: /蕨/ }).click()
+  await boss.locator('input[type=file]').setInputFiles({ name: 'me.png', mimeType: 'image/png', buffer: Buffer.from(PNG, 'base64') })
+  await boss.getByRole('img', { name: '目前的截圖' }).waitFor()
+  await boss.getByRole('button', { name: '儲存' }).click()
+  await boss.getByText('已儲存').waitFor()
+  assert.match((await stored('researchers/r-01')).photo, /^data:image\/(webp|jpeg);base64,/)
 
   step = '後台：停用組員'
   await boss.getByRole('button', { name: '停用小榛' }).click()

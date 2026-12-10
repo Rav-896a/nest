@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react'
 import { onAuthStateChanged } from 'firebase/auth'
 import { doc, onSnapshot } from 'firebase/firestore'
-import { auth, db } from '../firebase.js'
+import { db } from '../firebase.js'
+import { auth } from './auth.js'
 
 // status：loading、signed-out、pending（帳號還沒開通或已停用）、ready、error
 export default function useMember() {

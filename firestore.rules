@@ -32,14 +32,14 @@ service cloud.firestore {
       }
     }
 
-    // 菜單、研究員、觀察紀錄：訪客只看得到沒有封存的，組員可以新增和修改，管理員才能永久刪除
+    // 菜單、菜單分類、研究員、觀察紀錄：訪客只看得到沒有封存的，組員可以新增和修改，管理員才能永久刪除
     match /{kind}/{id} {
       allow read: if isContent() && (resource.data.archived == false || isMember());
       allow create, update: if isContent() && isMember() && request.resource.data.archived is bool;
       allow delete: if isContent() && isAdmin();
 
       function isContent() {
-        return kind in ['menu', 'researchers', 'logs'];
+        return kind in ['menu', 'categories', 'researchers', 'logs'];
       }
     }
 

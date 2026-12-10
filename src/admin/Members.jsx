@@ -39,7 +39,7 @@ export default function Members({ myId }) {
   }
 
   return (
-    <section className="admin-section">
+    <div>
       <h2>組員帳號</h2>
       <ul className="admin-list">
         {members?.map(({ id, ...member }) => (
@@ -64,6 +64,6 @@ export default function Members({ myId }) {
         <p role="status" className="admin-message">{message}</p>
         <button type="submit" className="button">開通帳號</button>
       </form>
-    </section>
+    </div>
   )
 }

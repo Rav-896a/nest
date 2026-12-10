@@ -2,13 +2,8 @@ import { useEffect, useRef, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import Choices from '../components/Choices.jsx'
 import Portrait from '../components/Portrait.jsx'
-import { STAFF, STAFF_GROUPS, STAFF_IS_SAMPLE } from '../data/staff.js'
-
-const FILTERS = [
-  { id: 'all', name: '全部' },
-  { id: 'duty', name: '值班中' },
-  ...STAFF_GROUPS.map((group) => ({ id: group, name: group })),
-]
+import Status from '../components/Status.jsx'
+import useContent, { byOrder } from '../useContent.js'
 
 const matches = (person, filter) =>
   filter === 'all' || (filter === 'duty' ? person.onDuty : person.group === filter)
@@ -31,15 +26,15 @@ function StaffFile({ person, onClose }) {
       <div className="file-body">
         <Portrait person={person} />
         <div>
-          <p className="record-id">{person.id}</p>
+          <p className="record-id">{person.code}</p>
           <h2 id="file-name">{person.name}</h2>
           <dl>
-            <div><dt>職務</dt><dd>{person.role}（{person.group}）</dd></div>
+            <div><dt>職務</dt><dd>{person.role}{person.group && `（${person.group}）`}</dd></div>
             <div><dt>狀態</dt><dd>{person.onDuty ? '值班中' : '未值班'}</dd></div>
-            <div><dt>研究專長</dt><dd>{person.specialty}</dd></div>
+            {person.specialty && <div><dt>研究專長</dt><dd>{person.specialty}</dd></div>}
           </dl>
-          <p>{person.profile}</p>
-          <p className="file-note">給樣本的備註：{person.note}</p>
+          {person.profile && <p>{person.profile}</p>}
+          {person.note && <p className="file-note">給樣本的備註：{person.note}</p>}
           <button type="button" className="button" onClick={onClose}>闔上檔案</button>
         </div>
       </div>
@@ -48,15 +43,18 @@ function StaffFile({ person, onClose }) {
 }
 
 export default function Staff() {
+  const content = useContent('researchers')
   const [filter, setFilter] = useState('all')
   const [opened, setOpened] = useState(null)
-  const people = STAFF.filter((person) => matches(person, filter))
+  const all = content.status === 'ready' ? [...content.items].sort(byOrder) : []
+  const groups = [...new Set(all.map((p) => p.group).filter(Boolean))]
+  const filters = [{ id: 'all', name: '全部' }, { id: 'duty', name: '值班中' }, ...groups.map((g) => ({ id: g, name: g }))]
+  const people = all.filter((person) => matches(person, filter))
 
   return (
     <article className="sheet page page-wide">
       <h1>研究員名冊</h1>
-      {STAFF_IS_SAMPLE && <p className="sample">目前為範例資料，正式名冊整理中。</p>}
-      <Choices label="篩選研究員" options={FILTERS} value={filter} onChange={setFilter} />
+      {all.length > 0 && <Choices label="篩選研究員" options={filters} value={filter} onChange={setFilter} />}
       <ul className="staff">
         <AnimatePresence mode="popLayout" initial={false}>
           {people.map((person) => (
@@ -69,7 +67,7 @@ export default function Staff() {
             >
               <button type="button" className="staff-card" aria-label={`查看${person.name}的檔案`} onClick={() => setOpened(person)}>
                 <Portrait person={person} />
-                <span className="record-id">{person.id}</span>
+                <span className="record-id">{person.code}</span>
                 <strong>{person.name}</strong>
                 <span>{person.role}</span>
                 {person.onDuty && <span className="duty">值班中</span>}
@@ -78,7 +76,9 @@ export default function Staff() {
           ))}
         </AnimatePresence>
       </ul>
-      {people.length === 0 && <p>目前沒有符合的研究員，請改選其他分類。</p>}
+      {people.length === 0 && (
+        <Status states={[content]} empty={all.length ? '目前沒有符合的研究員，請改選其他分類。' : '研究員檔案整理中。'} />
+      )}
       {opened && <StaffFile person={opened} onClose={() => setOpened(null)} />}
     </article>
   )

@@ -1,13 +1,24 @@
-// 用真的 Chrome 打開建置好的網站，確認主要功能正常。執行前要先 npm run build
+// 用真的 Chrome 打開網站，確認前台功能正常。由 npm test 在假的 Firebase 裡執行，不會碰到正式資料
 import assert from 'node:assert/strict'
 import { chromium } from 'playwright-core'
+import { SAMPLES } from '../src/data/samples.js'
 
 let base = process.env.SMOKE_URL
-let server
+let server, env
 if (!base) {
   const { preview } = await import('vite')
-  server = await preview({ preview: { port: 4173, strictPort: true } })
+  const { initializeTestEnvironment } = await import('@firebase/rules-unit-testing')
+  const { doc, setDoc } = await import('firebase/firestore')
+  server = await preview({ build: { outDir: 'dist-emulator' }, preview: { port: 4173, strictPort: true } })
   base = 'http://localhost:4173/nest/'
+  env = await initializeTestEnvironment({ projectId: 'demo-nest', firestore: { host: '127.0.0.1', port: 8080 } })
+  await env.withSecurityRulesDisabled(async (context) => {
+    const db = context.firestore()
+    for (const [kind, items] of Object.entries(SAMPLES)) {
+      for (const { id, ...data } of items) await setDoc(doc(db, kind, id), { ...data, archived: false })
+    }
+    await setDoc(doc(db, 'menu', 'hidden'), { ...SAMPLES.menu[0], name: '已封存的測試品', archived: true })
+  })
 }
 
 const browser = await chromium.launch(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : { channel: 'chrome' })
@@ -90,6 +101,7 @@ try {
   step = '菜單'
   await desktop.getByRole('link', { name: '研究介質' }).click()
   await desktop.getByRole('heading', { name: /黑咖啡/ }).waitFor()
+  assert.equal(await desktop.getByText('已封存的測試品').count(), 0)
   await desktop.getByRole('button', { name: /培養基/ }).click()
   await desktop.getByRole('heading', { name: /厚片吐司/ }).waitFor()
   await desktop.getByRole('heading', { name: /黑咖啡/ }).waitFor({ state: 'detached' })
@@ -123,4 +135,6 @@ try {
 } finally {
   await browser.close()
   await server?.close()
+  await env?.clearFirestore()
+  await env?.cleanup()
 }
