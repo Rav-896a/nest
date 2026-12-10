@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { addDoc, collection, deleteDoc, doc, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDocs, limit, query, setDoc, updateDoc, writeBatch } from 'firebase/firestore'
 import { db } from '../firebase.js'
 import { SAMPLES } from '../data/samples.js'
 import Field from './Field.jsx'
@@ -68,7 +68,12 @@ export default function Collection({ kind, isAdmin, lists = {}, importAlso = [] 
   function importSamples() {
     run(async () => {
       const batch = writeBatch(db)
-      for (const name of [...importAlso, kind]) {
+      // 一起匯入的資料（例如菜單分類）只在它還是空的時候匯入，不覆蓋已經改過的內容
+      const extra = []
+      for (const name of importAlso) {
+        if ((await getDocs(query(collection(db, name), limit(1)))).empty) extra.push(name)
+      }
+      for (const name of [...extra, kind]) {
         for (const { id, ...data } of SAMPLES[name]) batch.set(doc(db, name, id), { ...data, archived: false })
       }
       await batch.commit()

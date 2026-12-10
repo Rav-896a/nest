@@ -11,7 +11,7 @@ function MenuEditor({ isAdmin }) {
     <Collection
       kind="menu" isAdmin={isAdmin}
       lists={{ categories: categories.items.map((c) => ({ id: c.id, name: c.archived ? `${c.name}（已封存）` : c.name })) }}
-      importAlso={categories.status === 'ready' && categories.items.length === 0 ? ['categories'] : []}
+      importAlso={['categories']}
     />
   )
 }
