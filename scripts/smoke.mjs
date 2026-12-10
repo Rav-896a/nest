@@ -51,6 +51,7 @@ try {
   await noSidewaysScroll(desktop)
 
   step = '樣式'
+  await desktop.locator('.label').waitFor()
   assert.equal(await desktop.evaluate(() => getComputedStyle(document.querySelector('.title')).writingMode), 'vertical-rl')
   assert.equal(await desktop.evaluate(() => getComputedStyle(document.querySelector('.label')).display), 'block')
   assert.equal(await desktop.evaluate(() => getComputedStyle(document.querySelector('.header')).borderBottomColor), 'rgb(184, 141, 69)')
