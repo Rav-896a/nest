@@ -163,6 +163,7 @@ async function testAdminPage() {
   assert.match((await stored('researchers/r-01')).photo, /^data:image\/(webp|jpeg);base64,/)
 
   step = '後台：停用組員'
+  await boss.getByRole('button', { name: '組員帳號' }).click()
   await boss.getByRole('button', { name: '停用小榛' }).click()
   await staff.getByRole('heading', { name: '帳號尚未開通' }).waitFor()
 
