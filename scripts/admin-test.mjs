@@ -118,7 +118,11 @@ async function testAdminPage() {
   assert.equal(await staff.getByText('組員帳號').count(), 0)
 
   step = '後台：匯入與編輯菜單'
-  const stored = (path) => env.withSecurityRulesDisabled(async (c) => (await getDoc(doc(c.firestore(), path))).data())
+  const stored = async (path) => {
+    let data
+    await env.withSecurityRulesDisabled(async (c) => { data = (await getDoc(doc(c.firestore(), path))).data() })
+    return data
+  }
   await boss.getByRole('button', { name: '菜單', exact: true }).click()
   await boss.getByRole('button', { name: '匯入範例資料' }).click()
   await boss.getByRole('button', { name: '一號刺激劑（黑咖啡）' }).click()
