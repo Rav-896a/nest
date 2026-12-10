@@ -10,7 +10,7 @@ export const SCHEMAS = {
     fields: [
       { key: 'category', label: '分類', type: 'select', options: 'categories', required: true },
       { key: 'name', label: '研究所品名', type: 'text', required: true },
-      { key: 'plain', label: '一般品名', type: 'text' },
+      { key: 'plain', label: '遊戲內名稱', type: 'text' },
       { key: 'price', label: '價格（Gil）', type: 'number' },
       { key: 'available', label: '供應中', type: 'bool', hint: '取消勾選時，前台會顯示「暫停供應」。' },
       { key: 'effect', label: '效果說明', type: 'textarea' },
