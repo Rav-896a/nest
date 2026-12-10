@@ -159,6 +159,7 @@ async function testAdminPage() {
   assert.equal((await stored('categories/stimulant')).name, '刺激劑')
 
   step = '後台：組員封存，但不能永久刪除'
+  await staff.getByRole('button', { name: '菜單', exact: true }).click()
   await staff.getByRole('button', { name: '一號刺激劑（黑咖啡）' }).click()
   assert.equal(await staff.getByLabel('價格（Gil）').inputValue(), '3200')
   assert.equal(await staff.getByRole('button', { name: '永久刪除' }).count(), 0)
