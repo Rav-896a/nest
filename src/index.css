@@ -279,3 +279,30 @@ svg.portrait { padding: 0.75rem; background: #e0d0a6; }
   .file .portrait { width: 9rem; }
   .menu small { display: block; margin-left: 0; }
 }
+
+/* 點餐 */
+.order-form { margin-top: 1.5rem; }
+.order-group { margin-top: 1.25rem; }
+.order-group legend { font-size: 1.3rem; font-weight: 700; }
+.order-group li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.5rem 1rem; padding: 0.7rem 0; border-bottom: 1px solid #b79c67; }
+.order-group strong { font-size: 1.15rem; }
+.order-group small { margin-left: 0.6rem; }
+.order-group .price { display: block; font-size: 1rem; }
+.qty { display: flex; align-items: center; gap: 0.25rem; }
+.qty button { width: 2.6rem; height: 2.6rem; font-size: 1.3rem; border: 1px solid #8b6b39; cursor: pointer; }
+.qty button:hover:not(:disabled) { background: #ecdfc0; }
+.qty button:disabled { opacity: 0.35; cursor: default; }
+.qty output { min-width: 2rem; font-family: var(--font-data); font-size: 1.3rem; text-align: center; }
+.order-summary { position: sticky; bottom: 0; margin: 1.5rem 0 0; padding: 0.9rem 0; background: #dccaa0; border-top: 1px solid #8b6b39; }
+.order-fields { display: grid; gap: 1rem; max-width: 30rem; margin-top: 1.5rem; }
+.order-fields label { display: grid; gap: 0.25rem; font-weight: 700; }
+.order-fields input, .order-fields select, .order-fields textarea { width: 100%; padding: 0.6rem 0.8rem; font-weight: 400; background: #f6edd6; border: 1px solid #8b6b39; }
+.order-fields small { font-weight: 400; font-size: 0.9rem; }
+.order-message { min-height: 1.85em; margin: 1rem 0; font-weight: 700; }
+.order-pay { margin-top: 1rem; font-size: 0.95rem; }
+.my-orders { margin-top: 1.5rem; padding: 1.25rem 1.5rem; background: #ecdfc0; border: 1px solid #8b6b39; }
+.my-orders h2 { font-size: 1.3rem; }
+.my-order { padding: 0.75rem 0; border-bottom: 1px solid #c9b483; }
+.my-order:last-child { border-bottom: 0; }
+.my-order-status { font-weight: 700; color: var(--color-moss); }
+.my-order-cancelled .my-order-status { color: #8e2f20; }

@@ -13,10 +13,11 @@ export const SCHEMAS = {
       { key: 'plain', label: '遊戲內名稱', type: 'text' },
       { key: 'price', label: '價格（Gil）', type: 'number' },
       { key: 'available', label: '供應中', type: 'bool', hint: '取消勾選時，前台會顯示「暫停供應」。' },
+      { key: 'needsEmail', label: '需要客人留信箱', type: 'bool', hint: '例如研究報告。客人點了這個品項時，必須填寫信箱。' },
       { key: 'effect', label: '效果說明', type: 'textarea' },
       ORDER,
     ],
-    blank: { category: '', name: '', plain: '', price: 0, available: true, effect: '', order: 100 },
+    blank: { category: '', name: '', plain: '', price: 0, available: true, needsEmail: false, effect: '', order: 100 },
   },
   categories: {
     title: '菜單分類', unit: '分類', sort: byOrder,

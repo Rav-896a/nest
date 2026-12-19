@@ -11,6 +11,8 @@ import Staff from './pages/Staff.jsx'
 
 // 後台和 Firebase 只在打開 /admin 時才下載，一般訪客不會載入
 const Admin = lazy(() => import('./admin/Admin.jsx'))
+// 點餐頁需要即時連線，也只在打開時才下載
+const Order = lazy(() => import('./pages/Order.jsx'))
 
 const SITE_NAME = 'NEST｜巢．研究所'
 
@@ -47,6 +49,7 @@ export default function App() {
             <Route path="/staff" element={<Staff />} />
             <Route path="/menu" element={<Menu />} />
             <Route path="/logs" element={<Logs />} />
+            <Route path="/order" element={<Suspense fallback={null}><Order /></Suspense>} />
             {PAGES.filter((p) => !p.ready).map((p) => (
               <Route key={p.path} path={p.path} element={<Notice title={p.name} text={p.notice} />} />
             ))}

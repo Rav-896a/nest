@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import { assertFails, assertSucceeds, initializeTestEnvironment } from '@firebase/rules-unit-testing'
-import { collection, deleteDoc, doc, getDoc, getDocs, query, setDoc, updateDoc, where } from 'firebase/firestore'
+import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, query, serverTimestamp, setDoc, updateDoc, where } from 'firebase/firestore'
 import { chromium } from 'playwright-core'
 import { preview } from 'vite'
 
@@ -81,6 +81,37 @@ async function testRules() {
   await assertFails(getDocs(collection(visitor, 'shifts/a/signups')))
   await assertFails(deleteDoc(doc(staff, 'shifts/a')))
   await assertSucceeds(deleteDoc(doc(boss, 'shifts/a')))
+
+  step = '權限：點餐'
+  const order = (code) => ({
+    name: '測試客人', nest: '單人獨居巢', spot: '', email: '', note: '', code,
+    items: [{ id: 'latte', name: '拿鐵', plain: '', price: 4000, qty: 1, needsEmail: false }],
+    total: 4000, status: 'new', reportSent: false, createdAt: serverTimestamp(),
+  })
+  await assertFails(addDoc(collection(visitor, 'orders'), order('1234')))
+  await assertFails(setDoc(doc(visitor, 'site/ordering'), { open: true }))
+  await assertFails(setDoc(doc(visitor, 'passcodes/1234'), { active: true }))
+  await assertSucceeds(setDoc(doc(staff, 'site/ordering'), { open: true }))
+  await assertSucceeds(setDoc(doc(staff, 'passcodes/1234'), { active: true }))
+  await assertFails(getDoc(doc(visitor, 'passcodes/1234')))
+  await assertFails(getDocs(collection(visitor, 'passcodes')))
+  await assertFails(getDoc(doc(visitor, 'staffOnly/ordering')))
+  await assertFails(addDoc(collection(visitor, 'orders'), order('9999')))
+  await assertFails(addDoc(collection(visitor, 'orders'), { ...order('1234'), status: 'paid' }))
+  await assertFails(addDoc(collection(visitor, 'orders'), { ...order('1234'), name: '' }))
+  const placed = await assertSucceeds(addDoc(collection(visitor, 'orders'), order('1234')))
+  await assertSucceeds(getDoc(doc(visitor, 'orders', placed.id)))
+  await assertFails(getDocs(collection(visitor, 'orders')))
+  await assertFails(getDocs(collection(as('stranger'), 'orders')))
+  await assertFails(updateDoc(doc(visitor, 'orders', placed.id), { status: 'paid' }))
+  await assertSucceeds(getDocs(collection(staff, 'orders')))
+  await assertSucceeds(updateDoc(doc(staff, 'orders', placed.id), { status: 'accepted' }))
+  await assertFails(updateDoc(doc(staff, 'orders', placed.id), { total: 1 }))
+  await assertFails(updateDoc(doc(staff, 'orders', placed.id), { status: 'free' }))
+  await assertFails(deleteDoc(doc(staff, 'orders', placed.id)))
+  await assertSucceeds(deleteDoc(doc(boss, 'orders', placed.id)))
+  await assertSucceeds(setDoc(doc(staff, 'site/ordering'), { open: false }))
+  await assertFails(addDoc(collection(visitor, 'orders'), order('1234')))
 
   step = '權限：組員'
   await assertSucceeds(getDocs(collection(staff, 'menu')))
@@ -225,6 +256,45 @@ async function testAdminPage() {
   await visitor.getByText('值班：蕨').waitFor()
   await visitor.goto('http://localhost:4174/nest/staff')
   await visitor.getByRole('button', { name: '查看蕨的檔案' }).getByText('值班中').waitFor()
+
+  step = '後台：點餐'
+  await boss.getByRole('button', { name: '點餐', exact: true }).click()
+  await boss.getByRole('button', { name: '開放點餐' }).click()
+  const code = await boss.locator('.gate-code').innerText()
+  assert.match(code, /^[0-9]{4}$/)
+  const guest = await (await browser.newContext()).newPage()
+  guest.on('pageerror', (e) => problems.push(e.message))
+  await guest.goto('http://localhost:4174/nest/order')
+  await guest.getByRole('button', { name: '多一份緩釋型刺激劑' }).click()
+  await guest.getByRole('button', { name: '多一份緩釋型刺激劑' }).click()
+  await guest.getByRole('button', { name: '多一份個人研究報告' }).click()
+  await guest.getByText('共 18,000 Gil').waitFor()
+  await guest.getByLabel('角色名稱').fill('路過的樣本')
+  await guest.getByLabel('您在哪一座巢').selectOption('沉睡深巢')
+  await guest.getByLabel('信箱').fill('sample@example.com')
+  await guest.getByLabel('當日通行碼').fill('0000')
+  await guest.getByRole('button', { name: '送出訂單' }).click()
+  await guest.getByText('沒有送出成功').waitFor()
+  await guest.getByLabel('當日通行碼').fill(code)
+  await guest.getByRole('button', { name: '送出訂單' }).click()
+  await guest.getByText('已送出，等待研究員確認').waitFor()
+
+  step = '後台：接單與寄報告'
+  const card = boss.locator('.order', { hasText: '路過的樣本' })
+  await card.getByText('沉睡深巢').waitFor()
+  await card.getByText('sample@example.com').waitFor()
+  await card.getByRole('button', { name: '接單' }).click()
+  await guest.getByText('研究員已接單').waitFor()
+  await card.getByRole('button', { name: '標記報告已寄出' }).click()
+  await card.getByText('已寄出', { exact: true }).waitFor()
+  await staff.getByRole('button', { name: '點餐', exact: true }).click()
+  await staff.locator('.order', { hasText: '路過的樣本' }).getByRole('button', { name: '已送達' }).click()
+  await guest.getByText('已送達，請慢用').waitFor()
+  assert.equal(await staff.getByRole('button', { name: '永久刪除' }).count(), 0)
+
+  step = '後台：停止點餐'
+  await boss.getByRole('button', { name: '停止點餐' }).click()
+  await guest.getByText('目前沒有開放網站點餐').waitFor()
 
   step = '後台：停用組員'
   await boss.getByRole('button', { name: '組員帳號' }).click()

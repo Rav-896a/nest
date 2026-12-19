@@ -18,6 +18,12 @@ export const SAMPLES = {
       name: '培養基',
       plain: '餐點',
       order: 30
+    },
+    {
+      id: 'document',
+      name: '研究文件',
+      plain: '報告',
+      order: 40
     }
   ],
   menu: [
@@ -28,6 +34,7 @@ export const SAMPLES = {
       plain: '黑咖啡',
       price: 3000,
       available: true,
+      needsEmail: false,
       effect: '清醒約一小時。期間可能開始觀察植物，並覺得植物也在觀察自己。',
       order: 10
     },
@@ -38,6 +45,7 @@ export const SAMPLES = {
       plain: '拿鐵',
       price: 4000,
       available: true,
+      needsEmail: false,
       effect: '精神與睡意同時上升，兩者互不干涉。',
       order: 20
     },
@@ -48,6 +56,7 @@ export const SAMPLES = {
       plain: '摩卡',
       price: 4500,
       available: true,
+      needsEmail: false,
       effect: '心情好轉。鄰近植物的葉片會略微轉向您。',
       order: 30
     },
@@ -58,6 +67,7 @@ export const SAMPLES = {
       plain: '薰衣草茶',
       price: 3000,
       available: true,
+      needsEmail: false,
       effect: '話會變少，坐姿會變低。屬正常現象。',
       order: 40
     },
@@ -68,6 +78,7 @@ export const SAMPLES = {
       plain: '蜂蜜紅茶',
       price: 3500,
       available: true,
+      needsEmail: false,
       effect: '想起一件很久以前的小事，通常是好的。',
       order: 50
     },
@@ -78,6 +89,7 @@ export const SAMPLES = {
       plain: '洋甘菊奶茶',
       price: 4000,
       available: false,
+      needsEmail: false,
       effect: '建議先選好巢穴再飲用。',
       order: 60
     },
@@ -88,6 +100,7 @@ export const SAMPLES = {
       plain: '厚片吐司',
       price: 5000,
       available: true,
+      needsEmail: false,
       effect: '飽足。離巢意願下降。',
       order: 70
     },
@@ -98,6 +111,7 @@ export const SAMPLES = {
       plain: '蔬菜燉湯',
       price: 6000,
       available: true,
+      needsEmail: false,
       effect: '由內而外變暖。研究員會在此時替您多拿一個抱枕。',
       order: 80
     },
@@ -108,8 +122,20 @@ export const SAMPLES = {
       plain: '焦糖布丁',
       price: 4500,
       available: true,
+      needsEmail: false,
       effect: '輕輕搖晃時，請勿與它對視太久。',
       order: 90
+    },
+    {
+      id: 'report',
+      category: 'document',
+      name: '個人研究報告',
+      plain: '研究報告',
+      price: 10000,
+      available: true,
+      needsEmail: true,
+      effect: '研究員將整理您在巢中的觀察結果，於營業後寄至您的信箱。',
+      order: 100
     }
   ],
   researchers: [

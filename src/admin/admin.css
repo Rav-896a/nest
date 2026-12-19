@@ -68,3 +68,19 @@
 .shift-form-row { display: flex; flex-wrap: wrap; gap: 1rem; }
 .shift-form-row label { flex: 1 1 8rem; }
 fieldset.shift-block { border-width: 1px 0 0; }
+
+.gate { padding: 1.25rem 1.5rem; background: #ecdfc0; border: 1px solid #8b6b39; }
+.gate-open { box-shadow: inset 5px 0 var(--color-moss); }
+.gate-state { font-size: 1.25rem; font-weight: 700; }
+.gate-code { font-family: var(--font-data); font-size: 1.6rem; letter-spacing: 0.15em; }
+.orders-title { margin: 2rem 0 0.5rem; font-size: 1.3rem; }
+.order { margin-bottom: 1.25rem; padding: 1.1rem 1.4rem; background: #ecdfc0; border: 1px solid #8b6b39; }
+.order-new { box-shadow: inset 5px 0 #b88d45; }
+.order-accepted { box-shadow: inset 5px 0 var(--color-moss); }
+.order-cancelled, .order-paid { opacity: 0.75; }
+.order-fresh { animation: fresh 1.4s ease-out 2; }
+@keyframes fresh { 50% { background: #f6e3a8; } }
+.order-items { margin: 0.5rem 0; padding-left: 1.2rem; list-style: disc; }
+.order-report { margin-top: 0.75rem; padding-top: 0.6rem; border-top: 1px solid #c9b483; }
+.order-email { font-family: var(--font-data); user-select: all; overflow-wrap: anywhere; }
+@media (prefers-reduced-motion: reduce) { .order-fresh { animation: none; } }

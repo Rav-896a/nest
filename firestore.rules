@@ -65,11 +65,50 @@ service cloud.firestore {
       }
     }
 
-    // 首頁文字：一份文件 site/text。大家都能讀，組員可以修改，管理員才能刪除
+    // 首頁文字 site/text、點餐開關 site/ordering。大家都能讀，組員可以修改，管理員才能刪除
     match /site/{id} {
-      allow read: if id == 'text';
-      allow create, update: if id == 'text' && isMember() && request.resource.data.size() <= 100;
+      allow read: if id in ['text', 'ordering'];
+      allow create, update: if (id == 'text' && isMember() && request.resource.data.size() <= 100)
+        || (id == 'ordering' && isMember() && request.resource.data.keys().hasOnly(['open']) && request.resource.data.open is bool);
       allow delete: if id == 'text' && isAdmin();
+    }
+
+    // 當日通行碼：文件名稱就是通行碼。沒有人能列出或讀取，只有資料庫核對訂單時會用到
+    match /passcodes/{code} {
+      allow create, delete: if isMember() && code.matches('^[0-9]{4,8}$');
+    }
+    // 只給組員看的設定，例如目前的通行碼
+    match /staffOnly/{id} {
+      allow read, write: if isMember();
+    }
+
+    // 訂單：客人不用登入。點餐開放中、通行碼正確才能送出
+    match /orders/{id} {
+      // 單號很長又隨機，只有送出的客人知道，所以讓他能用單號查進度；但不能列出別人的訂單
+      allow get: if true;
+      allow list: if isMember();
+      allow create: if get(/databases/$(database)/documents/site/ordering).data.open == true
+        && exists(/databases/$(database)/documents/passcodes/$(request.resource.data.code))
+        && validOrder(request.resource.data);
+      // 組員只能改狀態和報告寄出標記，不能改客人點的內容
+      allow update: if isMember()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'reportSent'])
+        && request.resource.data.status in ['new', 'accepted', 'delivered', 'paid', 'cancelled']
+        && request.resource.data.reportSent is bool;
+      allow delete: if isAdmin();
+
+      function validOrder(data) {
+        return data.keys().hasOnly(['name', 'nest', 'spot', 'email', 'note', 'code', 'items', 'total', 'status', 'reportSent', 'createdAt'])
+          && data.name is string && data.name.size() > 0 && data.name.size() <= 30
+          && data.nest is string && data.nest.size() <= 30
+          && data.spot is string && data.spot.size() <= 50
+          && data.email is string && data.email.size() <= 100
+          && data.note is string && data.note.size() <= 200
+          && data.items is list && data.items.size() > 0 && data.items.size() <= 30
+          && data.total is number
+          && data.status == 'new' && data.reportSent == false
+          && data.createdAt == request.time;
+      }
     }
 
     // 沒有寫在上面的資料，一律不能讀寫
