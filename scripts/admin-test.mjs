@@ -286,7 +286,7 @@ async function testAdminPage() {
   await card.getByRole('button', { name: '接單' }).click()
   await guest.getByText('研究員已接單').waitFor()
   await card.getByRole('button', { name: '標記報告已寄出' }).click()
-  await card.getByText('已寄出', { exact: true }).waitFor()
+  await card.getByRole('button', { name: '改回尚未寄出' }).waitFor()
   await staff.getByRole('button', { name: '點餐', exact: true }).click()
   await staff.locator('.order', { hasText: '路過的樣本' }).getByRole('button', { name: '已送達' }).click()
   await guest.getByText('已送達，請慢用').waitFor()
